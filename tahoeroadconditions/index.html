@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Road Condition Monitor</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -78,11 +80,68 @@
             overflow: hidden;
             box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         }
-        
+
         .grid-container {
             padding: 20px;
             max-width: 1400px;
             margin: 0 auto;
+        }
+
+        .map-section {
+            padding: 0 20px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .map-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 14px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.resort { background: #22c55e; }
+        .legend-dot.camera { background: #3b82f6; }
+
+        #cameraMap {
+            height: 420px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #222;
+            background: #111;
+        }
+
+        .schematic-map {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
         
         .grid {
@@ -120,6 +179,9 @@
             .grid { grid-template-columns: 1fr; }
             .header { flex-direction: column; gap: 15px; }
             .title { font-size: 20px; }
+            .map-header { align-items: flex-start; flex-direction: column; }
+            #cameraMap { height: 320px; overflow-x: auto; }
+            .schematic-map { width: 680px; max-width: none; }
         }
     </style>
 </head>
@@ -127,60 +189,169 @@
     <div class="header">
         <div class="title">🏔️ Road Condition Monitor</div>
         <div class="resort-selector">
-            <button class="resort-btn active" data-resort="boreal">Boreal</button>
-            <!-- <button class="resort-btn" data-resort="palisades">Palisades Tahoe</button>
-            <button class="resort-btn" data-resort="northstar">Northstar</button> -->
+            <button class="resort-btn" data-resort="boreal">Boreal</button>
+            <button class="resort-btn active" data-resort="northstar">Northstar</button>
         </div>
     </div>
     
     <div class="featured">
-        <div class="featured-label" id="resortLabel">Boreal Ski Resort</div>
+        <div class="featured-label" id="resortLabel">Northstar California Resort</div>
         <video id="featuredVideo" class="featured-video" autoplay muted loop playsinline></video>
     </div>
+
+    <section class="map-section" id="mapSection" aria-labelledby="mapTitle">
+        <div class="map-header">
+            <div class="map-title" id="mapTitle">Northstar resort and camera locations</div>
+            <div class="map-legend" aria-label="Map legend">
+                <span class="legend-item"><span class="legend-dot resort"></span>Resort</span>
+                <span class="legend-item"><span class="legend-dot camera"></span>Caltrans camera</span>
+            </div>
+        </div>
+        <div id="cameraMap" aria-label="Schematic map of Northstar California Resort and nearby Caltrans cameras">
+            <svg class="schematic-map" viewBox="0 0 860 420" role="img" aria-labelledby="mapSvgTitle mapSvgDesc">
+                <title id="mapSvgTitle">Northstar resort and Caltrans camera map</title>
+                <desc id="mapSvgDesc">A schematic map showing Interstate 80, State Route 267, Northstar California Resort, and four nearby Caltrans cameras.</desc>
+
+                <defs>
+                    <linearGradient id="terrain" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#18261f"/>
+                        <stop offset="1" stop-color="#263528"/>
+                    </linearGradient>
+                    <filter id="pinShadow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.65"/>
+                    </filter>
+                </defs>
+
+                <rect width="860" height="420" fill="url(#terrain)"/>
+                <path d="M0 350 C135 320 210 358 315 332 S520 320 640 350 S780 362 860 325 V420 H0Z" fill="#1c3b46" opacity="0.9"/>
+                <path d="M30 210 C135 165 205 192 282 154 S418 135 510 155" fill="none" stroke="#30483a" stroke-width="34" stroke-linecap="round" opacity="0.65"/>
+                <path d="M570 30 L615 75 L596 120 L654 165 L624 212" fill="none" stroke="#30483a" stroke-width="26" stroke-linecap="round" opacity="0.55"/>
+
+                <path d="M35 72 C145 54 258 86 365 76 S600 64 825 86" fill="none" stroke="#262626" stroke-width="18" stroke-linecap="round"/>
+                <path d="M35 72 C145 54 258 86 365 76 S600 64 825 86" fill="none" stroke="#e5e7eb" stroke-width="8" stroke-linecap="round"/>
+                <path d="M35 72 C145 54 258 86 365 76 S600 64 825 86" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="18 12" opacity="0.9"/>
+
+                <path d="M158 69 C205 115 246 142 325 173 S470 224 530 248 S651 303 747 358" fill="none" stroke="#262626" stroke-width="16" stroke-linecap="round"/>
+                <path d="M158 69 C205 115 246 142 325 173 S470 224 530 248 S651 303 747 358" fill="none" stroke="#d1d5db" stroke-width="7" stroke-linecap="round"/>
+                <path d="M530 248 C497 263 464 279 427 291" fill="none" stroke="#262626" stroke-width="12" stroke-linecap="round"/>
+                <path d="M530 248 C497 263 464 279 427 291" fill="none" stroke="#d1d5db" stroke-width="5" stroke-linecap="round"/>
+
+                <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+                    <g transform="translate(355 54)">
+                        <rect x="-28" y="-13" width="56" height="26" rx="13" fill="#2563eb"/>
+                        <text text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="700">I-80</text>
+                    </g>
+                    <g transform="translate(345 170) rotate(23)">
+                        <rect x="-33" y="-13" width="66" height="26" rx="13" fill="#2563eb"/>
+                        <text text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="13" font-weight="700">SR-267</text>
+                    </g>
+                    <text x="273" y="112" fill="#9ca3af" font-size="16" font-weight="600">TRUCKEE</text>
+                    <text x="748" y="396" fill="#7dd3fc" font-size="13" font-weight="600">LAKE TAHOE</text>
+
+                    <g transform="translate(140 65)" filter="url(#pinShadow)">
+                        <circle r="9" fill="#3b82f6" stroke="#fff" stroke-width="3"/>
+                        <text x="0" y="-18" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">I-80 at Hwy 267</text>
+                    </g>
+                    <g transform="translate(171 86)" filter="url(#pinShadow)">
+                        <circle r="9" fill="#3b82f6" stroke="#fff" stroke-width="3"/>
+                        <text x="17" y="28" fill="#fff" font-size="13" font-weight="700">Truckee Bypass</text>
+                    </g>
+                    <g transform="translate(527 248)" filter="url(#pinShadow)">
+                        <circle r="9" fill="#3b82f6" stroke="#fff" stroke-width="3"/>
+                        <text x="16" y="-15" fill="#fff" font-size="13" font-weight="700">Hwy 267 at Northstar</text>
+                    </g>
+                    <g transform="translate(427 291)" filter="url(#pinShadow)">
+                        <circle r="11" fill="#22c55e" stroke="#fff" stroke-width="3"/>
+                        <text x="0" y="28" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">NORTHSTAR RESORT</text>
+                    </g>
+                    <g transform="translate(719 341)" filter="url(#pinShadow)">
+                        <circle r="9" fill="#3b82f6" stroke="#fff" stroke-width="3"/>
+                        <text x="0" y="-18" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Brockway Summit</text>
+                    </g>
+
+                    <g transform="translate(815 35)">
+                        <path d="M0 20 L10 0 L20 20Z" fill="#fff"/>
+                        <text x="10" y="36" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">N</text>
+                    </g>
+                    <text x="20" y="400" fill="#9ca3af" font-size="11">Schematic map · locations are geographically arranged</text>
+                </g>
+            </svg>
+        </div>
+    </section>
     
     <div class="grid-container">
-        <div class="grid" id="cameraGrid">
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Castle_Peak_NEV80_EB.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Kingvale_PLA80_WB.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Kingvale_PLA80_EB_2.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Whitmore_Grade_PLA80_WB.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_crystal_springs.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Dutch_Flat_PLA80_WB.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Colfax_PLA80_EB.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Applegate_PLA80_EB.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-            <div class="video-container"><video src="https://wzmedia.dot.ca.gov/D3/80_Rocklin_Rd_JWO_PLA80_WB.stream/playlist.m3u8" autoplay muted loop playsinline></video></div>
-        </div>
+        <div class="grid" id="cameraGrid"></div>
     </div>
     
     <script>
         const resorts = {
             boreal: {
                 name: 'Boreal Ski Resort',
-                url: 'https://b15.hdrelay.com/camera/8893d4ed-8bb5-4fb9-b60e-8e84ce98ab79/relay/playlist.m3u8'
+                videoUrl: 'https://b15.hdrelay.com/camera/8893d4ed-8bb5-4fb9-b60e-8e84ce98ab79/relay/playlist.m3u8',
+                cameras: [
+                    'https://wzmedia.dot.ca.gov/D3/80_Castle_Peak_NEV80_EB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_Kingvale_PLA80_WB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_Kingvale_PLA80_EB_2.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_Whitmore_Grade_PLA80_WB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_crystal_springs.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_Dutch_Flat_PLA80_WB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_Colfax_PLA80_EB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_Applegate_PLA80_EB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_Rocklin_Rd_JWO_PLA80_WB.stream/playlist.m3u8'
+                ]
             },
-            // palisades: {
-            //     name: 'Palisades Tahoe',
-            //     url: 'https://b15.hdrelay.com/camera/9f8e3456-7a21-4bc8-a90f-1e23cd45ef89/relay/playlist.m3u8'
-            // },
-            // northstar: {
-            //     name: 'Northstar California',
-            //     url: 'https://b15.hdrelay.com/camera/7d6c2345-8b90-4def-b12e-3f45gh67ij01/relay/playlist.m3u8'
-            // }
+            northstar: {
+                name: 'Northstar California Resort',
+                videoUrl: 'https://live9.brownrice.com:444/northstarmidmountain/northstarmidmountain.stream/main_playlist.m3u8',
+                posterUrl: 'https://live9.brownrice.com/cam-images/northstarmidmountain.jpg',
+                cameras: [
+                    'https://wzmedia.dot.ca.gov/D3/267_Northstar_PLA267_WB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/267_Truckee_Bypass_NEV267_WB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/267_Brockway_Summit_PLA267_EB.stream/playlist.m3u8',
+                    'https://wzmedia.dot.ca.gov/D3/80_JCT267_NEV80_EB.stream/playlist.m3u8'
+                ]
+            }
         };
         
         const featuredVideo = document.getElementById('featuredVideo');
         const resortLabel = document.getElementById('resortLabel');
+        const cameraGrid = document.getElementById('cameraGrid');
+        const mapSection = document.getElementById('mapSection');
         const btns = document.querySelectorAll('.resort-btn');
-        
-        featuredVideo.src = resorts.boreal.url;
+
+        function showResort(resortKey) {
+            const resort = resorts[resortKey];
+
+            resortLabel.textContent = resort.name;
+            mapSection.hidden = resortKey !== 'northstar';
+            cameraGrid.replaceChildren(...resort.cameras.map(url => {
+                const container = document.createElement('div');
+                const video = document.createElement('video');
+
+                container.className = 'video-container';
+                video.src = url;
+                video.autoplay = true;
+                video.muted = true;
+                video.loop = true;
+                video.playsInline = true;
+                container.appendChild(video);
+
+                return container;
+            }));
+
+            featuredVideo.poster = resort.posterUrl || '';
+            featuredVideo.src = resort.videoUrl;
+            featuredVideo.play().catch(() => {});
+        }
+
+        showResort('northstar');
         
         btns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const resort = btn.dataset.resort;
                 btns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                featuredVideo.src = resorts[resort].url;
-                resortLabel.textContent = resorts[resort].name;
+                showResort(resort);
             });
         });
     </script>
